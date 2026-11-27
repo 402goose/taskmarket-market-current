@@ -1,0 +1,6 @@
+.market-cache/
+public/data.json
+public/posters.html
+public/trends.html
+public/activity.html
+.DS_Store

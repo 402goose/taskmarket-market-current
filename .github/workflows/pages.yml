@@ -1,0 +1,48 @@
+name: Publish Market Current
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "7,27,47 * * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: market-current-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/configure-pages@v5
+        id: pages
+      - uses: actions/cache@v4
+        with:
+          path: .market-cache
+          key: market-current-poster-ledger-v1-${{ github.run_id }}
+          restore-keys: market-current-poster-ledger-v1-
+      - name: Fetch and validate a market snapshot
+        run: node scripts/collect.mjs && node scripts/check.mjs
+      - name: Generate share views
+        run: node scripts/pages.mjs
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
