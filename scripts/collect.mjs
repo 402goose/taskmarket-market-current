@@ -24,7 +24,7 @@ function weekStart(value) {
 
 async function api(path, chainId, query = {}) {
   const url = new URL(path, origin);
-  url.search = new URLSearchParams({ chainId, ...query });
+  url.search = new URLSearchParams({ ...(chainId ? { chainId } : {}), ...query });
   const { stdout } = await run("curl", [
     "-fsS", "--compressed", "--connect-timeout", "8", "--max-time", "20",
     "--retry", "1", "--retry-delay", "1", url.href,
@@ -103,10 +103,9 @@ async function posterWeeks(key, chainId, startedAt) {
   return summary;
 }
 
-async function capture(key, chain, startedAt) {
+async function capture(key, chain, headline, startedAt) {
   const { id, token } = chain;
   const basics = await Promise.all([
-    api("market/stats", id),
     api("stats/breakdowns", id),
     api("stats/activity-heatmap", id, { range: "30d", dimension: "hourOfWeek" }),
     api("stats/activity-feed", id, { limit: 24 }),
@@ -116,7 +115,7 @@ async function capture(key, chain, startedAt) {
     series[range] = await api("stats/platform-time-series", id, { range, bucket: "day" });
     if (!Array.isArray(series[range])) throw new Error(`Missing ${range} series for ${key}`);
   }
-  const [headline, breakdowns, heatmap, activity] = basics;
+  const [breakdowns, heatmap, activity] = basics;
   const feed = activity.items.map(({ taskId, taskTitle, timestamp, type, amount, actorType }) => (
     { taskId, taskTitle, timestamp, type, amount, actorType }
   ));
@@ -125,7 +124,10 @@ async function capture(key, chain, startedAt) {
 
 await mkdir(cache, { recursive: true });
 const startedAt = Date.now();
-const results = await Promise.all(Object.entries(chains).map(async ([key, chain]) => [key, await capture(key, chain, startedAt)]));
+const headline = await api("market/stats");
+const results = await Promise.all(Object.entries(chains).map(async ([key, chain]) => [
+  key, await capture(key, chain, headline, startedAt),
+]));
 const snapshot = { collectedFrom: iso(startedAt), asOf: iso(Date.now()), chains: Object.fromEntries(results) };
 await save(join(root, "public", "data.json"), snapshot);
 console.log(JSON.stringify({ asOf: snapshot.asOf, chains: Object.keys(snapshot.chains) }));

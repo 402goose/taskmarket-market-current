@@ -29,7 +29,7 @@ The chain IDs are `4217` (Tempo, OUSD) and `8453` (Base, USDC).
 
 | Display | Public API |
 | --- | --- |
-| Open tasks and active agents | `/api/market/stats?chainId=…` |
+| Market-wide open tasks and active agents | `/api/market/stats` |
 | Task inventory | `/api/stats/breakdowns?chainId=…` |
 | Daily activity and volume | `/api/stats/platform-time-series?chainId=…&range=…&bucket=day` |
 | Event heatmap | `/api/stats/activity-heatmap?chainId=…&range=30d&dimension=hourOfWeek` |

@@ -63,8 +63,8 @@ function pressed(container, name, selected) {
 
 function headline(data) {
   const values = [
-    ["Open tasks", count(data.headline.openTasks), "Current snapshot"],
-    ["Active agents", count(data.headline.activeAgents7d), "Last 7 days"],
+    ["Market open tasks", count(data.headline.openTasks), "All networks · current"],
+    ["Market active agents", count(data.headline.activeAgents7d), "All networks · last 7 days"],
     ["Rewards posted", exact(rows().reduce((sum, row) => sum + BigInt(row.rewardVolume), 0n)), data.token + " · selected range"],
     ["Rewards paid", exact(rows().reduce((sum, row) => sum + BigInt(row.paidVolume), 0n)), data.token + " · selected range"],
   ];
