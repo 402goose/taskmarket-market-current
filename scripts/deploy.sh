@@ -12,7 +12,11 @@ if ! gh repo view "$repo" --json visibility --jq .visibility >/dev/null 2>&1; th
   gh repo create "$repo" --public --description "Independent Taskmarket activity dashboard"
 fi
 test "$(gh repo view "$repo" --json visibility --jq .visibility)" = PUBLIC
-git push "https://github.com/$repo.git" main:main
+remote=$(gh repo view "$repo" --json sshUrl,url --jq .sshUrl)
+if [ "$(gh config get git_protocol --host github.com)" = https ]; then
+  remote="https://github.com/$repo.git"
+fi
+git push "$remote" main:main
 if ! gh api "repos/$repo/pages" --silent 2>/dev/null; then
   gh api --method POST "repos/$repo/pages" -f build_type=workflow --silent
 fi
