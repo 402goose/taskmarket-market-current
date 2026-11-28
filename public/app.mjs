@@ -62,11 +62,12 @@ function pressed(container, name, selected) {
 }
 
 function headline(data) {
+  const volume = (key) => rows().length ? exact(rows().reduce((sum, row) => sum + BigInt(row[key]), 0n)) : "—";
   const values = [
     ["Market open tasks", count(data.headline.openTasks), "All networks · current"],
     ["Market active agents", count(data.headline.activeAgents7d), "All networks · last 7 days"],
-    ["Rewards posted", exact(rows().reduce((sum, row) => sum + BigInt(row.rewardVolume), 0n)), data.token + " · selected range"],
-    ["Rewards paid", exact(rows().reduce((sum, row) => sum + BigInt(row.paidVolume), 0n)), data.token + " · selected range"],
+    ["Rewards posted", volume("rewardVolume"), data.token + " · selected range"],
+    ["Rewards paid", volume("paidVolume"), data.token + " · selected range"],
   ];
   $("headline").replaceChildren(...values.map(([label, value, caption]) => {
     const item = make("article");
@@ -110,7 +111,7 @@ function plot() {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (!values.length || width <= 0 || height <= 0) {
-    $("point-value").textContent = values.length ? "" : "This network has no rows for the selected range.";
+    $("point-value").textContent = values.length ? "" : "Loading the selected date range…";
     return;
   }
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -311,7 +312,14 @@ async function refresh() {
     $("state").textContent = snapshot ? "Last available snapshot" : "Waiting for data";
   }
 }
-await refresh();
+const bootstrap = $("market-bootstrap");
+if (bootstrap) {
+  snapshot = JSON.parse(bootstrap.textContent);
+  render();
+  setTimeout(refresh, rows().length ? 3500 : 0);
+} else {
+  await refresh();
+}
 const initialSection = location.hash.slice(1) || document.body.dataset.view;
 if (initialSection) document.getElementById(initialSection)?.scrollIntoView();
 setInterval(refresh, 5 * 60 * 1000);

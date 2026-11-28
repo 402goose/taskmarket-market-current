@@ -10,7 +10,7 @@ Node 24, curl and Python 3 are sufficient for a local run. The share images are 
 node scripts/collect.mjs
 node scripts/check.mjs
 node scripts/pages.mjs
-python3 -m http.server --bind 127.0.0.1 --directory public 8080
+python3 -m http.server --bind 127.0.0.1 --directory dist 8080
 ```
 
 ## Deploy

@@ -1,0 +1,25 @@
+name: Verify live dashboard
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check desktop and a cold phone viewport
+        run: |
+          CHROME_BIN="$(command -v google-chrome)" node scripts/browser.mjs > browser-proof.json
+          cat browser-proof.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: market-browser-proof
+          path: browser-proof.json
+          retention-days: 14
