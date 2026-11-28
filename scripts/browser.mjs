@@ -114,7 +114,7 @@ try {
         heatCells: document.querySelectorAll(".cell").length,
         feed: document.querySelectorAll("#feed li").length,
         title: document.title, asOf: document.querySelector("#as-of")?.dateTime,
-        contentWidth: document.documentElement.scrollWidth, viewport: innerWidth };
+        contentWidth: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth };
     })()`), 17_000).catch(async (error) => {
       const page = await evaluate(`({ location: location.href, state: document.readyState,
         heading: document.querySelector("h1")?.textContent, message: document.querySelector("#error")?.textContent,
@@ -124,7 +124,8 @@ try {
     assert.equal(state.cards, 4);
     assert.equal(state.weeks, 5);
     assert.equal(state.heatCells, 168);
-    assert.ok(state.feed >= 1 && state.viewport === state.contentWidth);
+    assert.ok(state.feed >= 1, "The public snapshot did not render an activity feed");
+    assert.equal(state.contentWidth, state.viewport, "Dashboard content overflows horizontally");
     await evaluate('document.querySelector("[data-metric=paidVolume]").click()');
     assert.match(await evaluate('document.querySelector("#point-value").innerText'), mobile ? /USDC/ : /OUSD/);
     await evaluate(`document.querySelector('[data-range="7d"]').click(); document.querySelector("#table-details").open=true`);
